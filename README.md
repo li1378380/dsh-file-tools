@@ -1,0 +1,75 @@
+# dsh-file-tools
+
+给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 用的**文件工具箱**：本地全文搜索、目录空间报告、重复文件查找。只读、零依赖、纯本地。
+
+## 工具
+
+### `file_search`
+在常用目录里全文搜索文本文件：
+
+- 默认目录：Windows `D:\Code` / 桌面 / 下载 / DSH 工作区；macOS/Linux `~/Code` / 桌面 / 下载 / `~/Projects`
+- 跳过：`.git`、`node_modules`、`__pycache__`、虚拟环境、构建产物、隐藏目录、二进制文件
+- 返回：命中文件、行号、上下文（带 `→` 标记）
+
+参数：`query`（必填）、`paths`、`ext`、`limit`（1..100，默认 20）、`maxHitsPerFile`（1..20，默认 3）、`context`（0..3，默认 0）。
+
+### `disk_report`
+目录空间报告：
+
+- 文件数与总大小
+- 按扩展名分组（数量 + 体积）
+- 最大的文件 top N
+- 最近修改 top N
+
+参数：`paths`（默认当前目录）、`topN`（1..50，默认 10）。
+
+### `find_duplicates`
+查找内容完全相同的文件：按大小分组 → 同大小算 SHA-1 → 返回重复组（按浪费空间排序）。
+
+参数：`paths`（默认当前目录）、`minSize`（默认 1，跳过空文件）、`limit`（1..500，默认 50）。
+
+## 示例
+
+```text
+file_search(query="循环", limit=5, context=1)
+```
+
+```text
+disk_report(paths="D:\\Code", topN=10)
+```
+
+```text
+find_duplicates(paths="D:\\Code;D:\\Docs", minSize=1024)
+```
+
+返回示例（disk_report 节选）：
+
+```json
+{
+  "ok": true,
+  "files": 124,
+  "totalSize": "3.2 MB",
+  "byExt": [
+    { "ext": ".py", "count": 60, "bytes": 2100000, "size": "2.0 MB" }
+  ],
+  "largest": [{ "path": "D:\\Code\\learning-dashboard.html", "size": "20.5 KB" }]
+}
+```
+
+## 安装
+
+```bash
+dsh plugin add github:li1378380/dsh-file-tools
+```
+
+或本地 link：
+
+```bash
+dsh plugin --profile <profile> add link:/path/to/dsh-file-tools
+```
+
+装好后把 `dsh-file-tools` 加进 profile `package.json` 的 `dsh.profile.bundles`，改一下 `cordis.patch.yml` 触发热加载。
+
+## AI 生成声明
+
+本插件由 DSH agent 编写，经本地测试后使用；测试见 `scripts/test.mjs`。
