@@ -2,6 +2,14 @@
 
 给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 用的**文件工具箱**：本地全文搜索、目录空间报告、重复文件查找。只读、零依赖、纯本地。
 
+## 为什么装它
+
+- 想找一段代码或笔记，只记得几个字？`file_search` 在代码目录、桌面、下载里一次搜完，直接告诉你文件和行号
+- 某个目录突然变大了，不知道谁吃的？`disk_report` 按类型、大小、最近修改给你列清楚
+- 同一个文件存了好几份，白白占空间？`find_duplicates` 按内容哈希找出真重复，按浪费空间排序
+
+全部只读——只查不删，清理前你自己拍板。
+
 ## 工具
 
 ### `file_search`
@@ -59,7 +67,7 @@ find_duplicates(paths="D:\\Code;D:\\Docs", minSize=1024)
 ## 安装
 
 ```bash
-dsh plugin add github:li1378380/dsh-file-tools
+dsh plugin add dsh-file-tools
 ```
 
 或本地 link：
