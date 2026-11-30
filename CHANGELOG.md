@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.2 - 2026-11-30
 
 - 补齐发布所需文件：`LICENSE`、`README.en.md`、`CHANGELOG.md`、`scripts/selfcheck.mjs`。
 - `package.json`：新增 `scripts.selfcheck`；`files` 增加 `LICENSE`、`CHANGELOG.md`、`README.en.md`，让 npm 包里带上许可证与更新记录。
