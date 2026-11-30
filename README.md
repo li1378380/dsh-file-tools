@@ -78,6 +78,26 @@ dsh plugin --profile <profile> add link:/path/to/dsh-file-tools
 
 装好后把 `dsh-file-tools` 加进 profile `package.json` 的 `dsh.profile.bundles`，改一下 `cordis.patch.yml` 触发热加载。
 
+## 插件索引
+
+本仓库自带一份格式 1 的插件索引：`market/index.json`。在 DSH 里打开 **插件**，在**实验性插件**下开启**自定义插件索引**，然后在**发现**标签页添加这个地址：
+
+```text
+https://cdn.jsdelivr.net/gh/li1378380/dsh-file-tools@main/market/index.json
+```
+
+添加后即可在「发现」里看到本插件、一键安装 `dsh-file-tools@0.2.1`。
+
+## 安全说明
+
+- **只读**：三个工具都不写入、不移动、不删除任何文件
+- **纯本地**：不联网、不上报、不调用第三方服务
+- **零依赖**：装插件不会额外拉任何运行时依赖
+
+## 相关插件
+
+目前 `li1378380` 名下只发布了这一个包，暂无同系列插件。
+
 ## AI 生成声明
 
 本插件由 DSH agent 编写，经本地测试后使用；测试见 `scripts/test.mjs`。

@@ -1,0 +1,82 @@
+{
+  "format": 1,
+  "title": {
+    "en": "li1378380 plugins",
+    "zh": "li1378380 插件"
+  },
+  "description": {
+    "en": "DSH plugins published by li1378380.",
+    "zh": "li1378380 发布的 DSH 插件。"
+  },
+  "metadata": {
+    "categories": {
+      "files": {
+        "title": {
+          "en": "Files & Storage",
+          "zh": "文件与存储"
+        }
+      }
+    },
+    "labels": {
+      "read-only": {
+        "title": {
+          "en": "Read-only",
+          "zh": "只读"
+        }
+      },
+      "zero-dependency": {
+        "title": {
+          "en": "Zero dependency",
+          "zh": "零依赖"
+        }
+      }
+    },
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "dsh-file-tools",
+      "title": {
+        "en": "File tools",
+        "zh": "文件工具箱"
+      },
+      "description": {
+        "en": "Full-text search (file_search), directory space report (disk_report), duplicate finder (find_duplicates). Read-only, zero-dependency, local.",
+        "zh": "本地全文搜索（file_search）、目录空间报告（disk_report）、重复文件查找（find_duplicates）。只读、零依赖、纯本地。"
+      },
+      "author": "li1378380",
+      "homepage": "https://github.com/li1378380/dsh-file-tools#readme",
+      "repository": {
+        "url": "https://github.com/li1378380/dsh-file-tools"
+      },
+      "metadata": {
+        "category": "files",
+        "keywords": ["file", "search", "disk", "duplicate", "cleanup"],
+        "labels": ["read-only", "zero-dependency"],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "0.2.1",
+          "publishTimestamp": 1795832445,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.1 <0.2.3-0"
+          }
+        },
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1795737600,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.1 <0.2.3-0"
+          }
+        }
+      ]
+    }
+  ]
+}
