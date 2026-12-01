@@ -1,6 +1,6 @@
 {
   "name": "dsh-file-tools",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "文件工具箱：本地全文搜索（file_search）、目录空间报告（disk_report）、重复文件查找（find_duplicates）。只读、零依赖、纯本地，Windows/macOS/Linux 可用。",
   "license": "MIT",
   "type": "module",

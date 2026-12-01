@@ -33,6 +33,10 @@ const s2 = core.searchFiles({ query: "循环", paths: [root], context: 1 });
 check("中文搜索 + 上下文", s2.ok && s2.results[0].hits[0].snippet.includes("→"), s2);
 const s3 = core.searchFiles({ query: "for", paths: [root], ext: "md" });
 check("ext 过滤", s3.matchedFiles === 1, s3);
+const s4 = core.searchFiles({ query: "for 循环", paths: [root] });
+check("多词须全部命中（AND）", s4.ok && s4.matchedFiles === 1, s4);
+const s5 = core.searchFiles({ query: "for 不存在的词", paths: [root] });
+check("缺一词则不命中", s5.ok && s5.matchedFiles === 0, s5);
 check("空 query 报错", core.searchFiles({ query: "  ", paths: [root] }).ok === false);
 
 // disk_report
@@ -44,7 +48,7 @@ check("最大文件含 d.bin", r1.largest.some((f) => f.path.endsWith("d.bin")),
 check("最近修改有日期", typeof r1.recent[0]?.mtime === "string", r1.recent[0]);
 
 // find_duplicates
-const r2 = core.findDuplicates({ paths: [root] });
+const r2 = await core.findDuplicates({ paths: [root] });
 check("找到 1 组重复", r2.ok && r2.duplicateGroups === 1, r2);
 check("重复组是 a.txt+b.txt", r2.groups[0]?.files.length === 2, r2.groups[0]);
 check("浪费 5 字节", r2.totalWastedBytes === 5, r2.totalWastedBytes);
