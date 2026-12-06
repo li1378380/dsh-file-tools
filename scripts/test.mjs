@@ -31,6 +31,8 @@ writeFileSync(
 writeFileSync(join(enc, "报告-测试.txt"), "季度总结", "utf8");
 writeFileSync(join(enc, "crlf.txt"), "第一行\r\n第二行\r\n", "utf8"); // CRLF 换行
 writeFileSync(join(enc, "big5.txt"), Buffer.from([0xa4, 0xa4, 0xa4, 0xe5])); // Big5「中文」
+writeFileSync(join(enc, "a+b.txt"), "plus", "utf8"); // 通配符里的 + 应按字面处理
+writeFileSync(join(enc, "axb.txt"), "dot", "utf8");
 writeFileSync(join(enc, "sjis.txt"), Buffer.from([0x93, 0xfa, 0x96, 0x7b, 0x8c, 0xea])); // Shift-JIS「日本語」
 
 const many = join(tmp, "many");
@@ -143,6 +145,10 @@ const f5 = core.findFiles({ pattern: "*", paths: [enc], ext: "txt", sort: "name"
 check("ext 过滤 + name 排序", f5.ok && f5.files.every((f) => f.path.endsWith(".txt")), f5.files?.map((f) => f.path));
 check("通配符 ? 生效", core.findFiles({ pattern: "?om.txt", paths: [enc] }).matchedFiles === 1);
 check("多个模式逗号分隔", core.findFiles({ pattern: "*.md,*.log", paths: [tmp] }).matchedFiles === 2);
+const g1 = core.findFiles({ pattern: "a+b.txt", paths: [enc] });
+check("通配符里的 + 按字面处理", g1.ok && g1.matchedFiles === 1 && g1.files[0].path.endsWith("a+b.txt"), g1);
+const g2 = core.findFiles({ pattern: "a.b", paths: [enc] });
+check("通配符里的 . 按字面处理", g2.ok && g2.matchedFiles === 0, g2);
 check("目录不存在报错（find_files）", core.findFiles({ pattern: "*", paths: [join(tmp, "nope")] }).ok === false);
 
 // 边界
