@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -30,6 +30,23 @@ writeFileSync(
 );
 writeFileSync(join(enc, "报告-测试.txt"), "季度总结", "utf8");
 writeFileSync(join(enc, "crlf.txt"), "第一行\r\n第二行\r\n", "utf8"); // CRLF 换行
+writeFileSync(join(enc, "big5.txt"), Buffer.from([0xa4, 0xa4, 0xa4, 0xe5])); // Big5「中文」
+writeFileSync(join(enc, "sjis.txt"), Buffer.from([0x93, 0xfa, 0x96, 0x7b, 0x8c, 0xea])); // Shift-JIS「日本語」
+
+const many = join(tmp, "many");
+mkdirSync(many, { recursive: true });
+for (let i = 1; i <= 5; i += 1) writeFileSync(join(many, "f" + i + ".txt"), "x" + i, "utf8");
+
+const linkedTarget = join(tmp, "linked-target");
+mkdirSync(linkedTarget, { recursive: true });
+writeFileSync(join(linkedTarget, "linked.txt"), "through link", "utf8");
+let linkOk = true;
+try {
+  symlinkSync(linkedTarget, join(enc, "to-target"), "junction");
+  symlinkSync(enc, join(enc, "loop"), "junction"); // 指回自己，测防环
+} catch {
+  linkOk = false;
+}
 writeFileSync(join(enc, "big.txt"), "needle " + "x".repeat(3 * 1024 * 1024), "utf8"); // 超过 2MB 应跳过
 writeFileSync(join(enc, "deep", "app.log"), "boot ok", "utf8");
 
@@ -78,13 +95,39 @@ const e1 = core.searchFiles({ query: "中文", paths: [enc], limit: 10 });
 check("GBK 文件能搜到", e1.ok && e1.results.some((r) => r.path.endsWith("gbk.txt")), e1.results?.map((r) => r.path));
 check("UTF-16 文件能搜到", e1.results.some((r) => r.path.endsWith("utf16.txt")), e1.results?.map((r) => r.path));
 check("UTF-8 BOM 文件能搜到", e1.results.some((r) => r.path.endsWith("bom.txt")), e1.results?.map((r) => r.path));
-check("命中三个编码文件", e1.matchedFiles === 3, e1.matchedFiles);
+check("命中四个编码文件（GBK/UTF-16/BOM/Big5）", e1.matchedFiles === 4, e1.matchedFiles);
 const c1 = core.searchFiles({ query: "第二行", paths: [enc] });
 check("CRLF 文件行号正确", c1.ok && c1.results[0]?.hits[0]?.line === 2, c1.results?.[0]?.hits?.[0]);
 const b1 = core.searchFiles({ query: "needle", paths: [enc] });
 check("超过 2MB 的文件跳过", b1.ok && b1.matchedFiles === 0, b1.matchedFiles);
 const bomSnippet = e1.results.find((r) => r.path.endsWith("bom.txt"))?.hits[0]?.snippet ?? "";
 check("摘录里没有残留 BOM", !bomSnippet.includes("\uFEFF"), bomSnippet);
+
+// 多编码探测
+const e5 = core.searchFiles({ query: "中文", paths: [enc], limit: 20 });
+check("Big5 文件按 big5 解出", e5.results.some((r) => r.path.endsWith("big5.txt") && r.encoding === "big5"), e5.results?.map((r) => [r.path, r.encoding]));
+const e6 = core.searchFiles({ query: "日本語", paths: [enc] });
+check("Shift-JIS 文件按 shift_jis 解出", e6.ok && e6.matchedFiles === 1 && e6.results[0].encoding === "shift_jis", e6.results?.map((r) => [r.path, r.encoding]));
+check("GBK 文件 encoding 标为 gbk", e1.results.find((r) => r.path.endsWith("gbk.txt"))?.encoding === "gbk");
+const e7 = core.searchFiles({ query: "中文", paths: [enc], encoding: "gbk" });
+check("显式 encoding 覆盖自动判断", e7.encoding === "gbk" && e7.results.every((r) => r.encoding === "gbk"));
+check("结果带 skippedUnreadable 计数", typeof e1.skippedUnreadable === "number");
+check("默认不跟随链接（记数）", e1.skippedLinks >= 1, e1.skippedLinks);
+
+// 扫描上限
+const f6 = core.findFiles({ pattern: "*.txt", paths: [many], maxFiles: 2 });
+check("maxFiles 生效并标记可能截断", f6.ok && f6.maxFiles === 2 && f6.hitScanLimit === true && f6.scannedFiles <= 2, f6);
+
+// 跟随链接 + 防环
+if (linkOk) {
+  const l1 = core.findFiles({ pattern: "linked.txt", paths: [enc] });
+  const l2 = core.findFiles({ pattern: "linked.txt", paths: [enc], followSymlinks: true });
+  check("默认不跟随链接", l1.ok && l1.matchedFiles === 0, l1);
+  check("followSymlinks 能搜到链接目标", l2.ok && l2.matchedFiles === 1, l2);
+  check("followSymlinks 遇环不卡死", l2.ok, l2);
+} else {
+  console.log("skip  链接用例（当前环境不允许创建 junction）");
+}
 
 // find_files
 const f1 = core.findFiles({ pattern: "*.md", paths: [root] });
@@ -108,5 +151,9 @@ const real = core.diskReport({ paths: ["D:\\Code"], topN: 5 });
 check("真实目录报告", real.ok && real.files > 0, { files: real.files, size: real.totalSize });
 
 console.log(`\n${failures === 0 ? "ALL PASS" : `${failures} FAILED`}`);
-rmSync(tmp, { recursive: true, force: true });
+try {
+  rmSync(tmp, { recursive: true, force: true, maxRetries: 3 });
+} catch {
+  // 链接目录偶尔会让 Windows 删不干净，忽略即可
+}
 process.exitCode = failures === 0 ? 0 : 1;

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 - 2026-12-06
+
+- 编码：非 UTF-8 文件改为多编码打分（GBK / Big5 / Shift-JIS），不再一律按 GBK 解，降低乱码误判。
+- `file_search` 新增 `encoding` 参数，可强制指定编码；每条命中结果带 `encoding` 字段，说明这条是按什么编码解出来的。
+- 扫描控制：两个搜索工具都新增 `maxFiles`（扫描上限，默认 200000）与 `followSymlinks`（跟随目录链接/ junction，默认关，用 realpath 防环）。
+- 结果可观测：新增 `skippedUnreadable`（读不到而跳过的文件数）、`skippedLinks`（未跟随的链接数）、`hitScanLimit`（是否撞到扫描上限，结果可能不全）。
+- 测试：新增编码（Big5/Shift-JIS）、显式编码、扫描上限、链接跟随与防环等 9 项。
+
 ## 0.2.3 - 2026-12-06
 
 - 新增 `find_files`：按文件名（glob `*` / `?`）查找，支持多个模式、扩展名过滤、最近 N 天、按名称/大小/时间排序。只读、不读内容。

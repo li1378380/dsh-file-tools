@@ -20,13 +20,17 @@
 - 跳过：`.git`、`node_modules`、`__pycache__`、虚拟环境、构建产物、隐藏目录、二进制文件
 - 返回：命中文件、行号、上下文（带 `→` 标记）
 
-参数：`query`（必填）、`paths`、`ext`、`limit`（1..100，默认 20）、`maxHitsPerFile`（1..20，默认 3）、`context`（0..3，默认 0）。
+参数：`query`（必填）、`paths`、`ext`、`limit`（1..100，默认 20）、`maxHitsPerFile`（1..20，默认 3）、`context`（0..3，默认 0）、`encoding`（强制编码）、`maxFiles`（扫描上限，默认 200000）、`followSymlinks`（跟随目录链接，默认关）。
+
+返回里还有三个可观测字段：`skippedUnreadable`（读不到而跳过的文件数）、`skippedLinks`（没跟随的链接数）、`hitScanLimit`（撞到扫描上限，结果可能不全）。
 
 多个关键词时要求**全部出现在同一文件**（AND 语义），例如 `for 循环` 只命中同时含两个词的文件。
 
-编码：自动识别 UTF-8（含 BOM）与 UTF-16LE/BE；不是 UTF-8 的文本会回退按 GBK 解码，所以中文 Windows 上那些老的 GBK txt / 日志也能搜到。
+编码：先看 BOM（UTF-8/UTF-16），纯 ASCII 直接过，再严格按 UTF-8 解；都不是时，在 **GBK / Big5 / Shift-JIS** 之间按“解码质量”打分（汉字比例、常用字比例、替换字符与控制字符扣分）取最优。
 
-> 已知限制：如果文件是 Big5、Shift-JIS 这类既非 UTF-8 也非 GBK 的编码，可能解出乱码——这类文件建议先用 `file`/`uchardet` 确认编码。
+- 每条命中结果带 `encoding` 字段，告诉你这条是按什么编码解出来的——猜错能看见
+- 不确定时用 `encoding` 参数强制指定，例如 `encoding="big5"`
+- 短文本在 GBK 与 Big5 之间可能天然歧义（同样字节两种解码都合法），自动判断只是大概率，不是保证
 
 ### `find_files`
 按**文件名**找文件，不读内容：
@@ -35,7 +39,7 @@
 - 多个模式用逗号或分号分隔；模式里带路径分隔符时匹配完整路径
 - 可选：扩展名过滤、只找最近 N 天改过的、按修改时间 / 名称 / 大小排序
 
-参数：`pattern`（必填）、`paths`、`ext`、`newerThanDays`、`limit`（1..500，默认 50）、`sort`（`mtime` 最新优先，默认；`name`；`size` 最大优先）。
+参数：`pattern`（必填）、`paths`、`ext`、`newerThanDays`、`limit`（1..500，默认 50）、`sort`（`mtime` 最新优先，默认；`name`；`size` 最大优先）、`maxFiles`、`followSymlinks`。
 
 ### `disk_report`
 目录空间报告：
@@ -106,7 +110,7 @@ dsh plugin --profile <profile> add link:/path/to/dsh-file-tools
 https://cdn.jsdelivr.net/gh/li1378380/dsh-file-tools@main/market/index.json
 ```
 
-添加后即可在「发现」里看到本插件、一键安装 `dsh-file-tools@0.2.3`。
+添加后即可在「发现」里看到本插件、一键安装 `dsh-file-tools@0.3.0`。
 
 ## 安全说明
 

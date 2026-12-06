@@ -21,11 +21,15 @@ Full-text search over text files in common directories:
 - Skipped: `.git`, `node_modules`, `__pycache__`, virtual environments, build output, hidden directories, binary files
 - Returns: matching files, line numbers, context (marked with `→`)
 
-Parameters: `query` (required), `paths`, `ext`, `limit` (1..100, default 20), `maxHitsPerFile` (1..20, default 3), `context` (0..3, default 0).
+Parameters: `query` (required), `paths`, `ext`, `limit` (1..100, default 20), `maxHitsPerFile` (1..20, default 3), `context` (0..3, default 0), `encoding` (force a decoder), `maxFiles` (scan cap, default 200000), `followSymlinks` (follow directory links, default off).
 
-Encoding: UTF-8 (with or without BOM) and UTF-16LE/BE are detected automatically; non-UTF-8 text falls back to GBK, so older Chinese Windows logs and notes are searchable too.
+Results also report `skippedUnreadable`, `skippedLinks` and `hitScanLimit` so you can tell incomplete scans from empty ones.
 
-> Known limit: files in encodings that are neither UTF-8 nor GBK (Big5, Shift-JIS, ...) may decode as garbage; check with `file`/`uchardet` first.
+Encoding: BOM is honoured (UTF-8/UTF-16), pure ASCII takes a fast path, and strict UTF-8 is tried next. Otherwise the text is decoded as **GBK / Big5 / Shift-JIS** and the best-scoring result wins (CJK ratio, common-character ratio, replacement/control characters penalised).
+
+- Every hit carries an `encoding` field so you can see which decoder won.
+- Pass `encoding` (e.g. `"big5"`) to force one when the guess is wrong.
+- Short text can be genuinely ambiguous between GBK and Big5; auto-detection is best-effort, not a guarantee.
 
 ### `find_files`
 
@@ -35,7 +39,7 @@ Finds files by **name** without reading contents:
 - Separate multiple patterns with commas or semicolons; patterns containing a path separator match the full path
 - Optional: extension filter, modified within the last N days, sort by mtime / name / size
 
-Parameters: `pattern` (required), `paths`, `ext`, `newerThanDays`, `limit` (1..500, default 50), `sort` (`mtime` newest first, default; `name`; `size` largest first).
+Parameters: `pattern` (required), `paths`, `ext`, `newerThanDays`, `limit` (1..500, default 50), `sort` (`mtime` newest first, default; `name`; `size` largest first), `maxFiles`, `followSymlinks`.
 
 ### `disk_report`
 
