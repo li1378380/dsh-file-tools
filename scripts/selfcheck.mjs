@@ -42,7 +42,7 @@ check("repository set", typeof pkg.repository?.url === "string");
 const index = readFileSync("lib/index.mjs", "utf8");
 check("apply exported", /export function apply\(ctx/.test(index));
 check("defineTool used", /defineTool/.test(index));
-for (const tool of ["file_search", "disk_report", "find_duplicates"]) {
+for (const tool of ["file_search", "find_files", "disk_report", "find_duplicates"]) {
   check(`tool ${tool} registered`, index.includes(`"${tool}"`) || index.includes(`'${tool}'`));
 }
 

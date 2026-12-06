@@ -1,11 +1,12 @@
 # dsh-file-tools
 
-A **file toolbox** for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): local full-text search, directory space reports, and duplicate-file detection. Read-only, zero-dependency, fully local.
+A **file toolbox** for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): local full-text search, find-by-filename, directory space reports, and duplicate-file detection. Read-only, zero-dependency, fully local.
 
 ## Why install it
 
 - Hunting for a snippet of code or a note but only remember a few words? `file_search` searches your code directories, Desktop and Downloads in one pass and returns files with line numbers.
 - A folder suddenly ballooned and you don't know what ate the space? `disk_report` breaks it down by extension, size and last-modified time.
+- Only remember the file name, not where it lives? `find_files` matches names with globs such as `*.log` or `report*.docx` without opening contents.
 - The same file saved in several places? `find_duplicates` hashes contents to find real duplicates and sorts them by wasted space.
 
 Everything is read-only — it inspects, never deletes. You decide what to clean.
@@ -21,6 +22,18 @@ Full-text search over text files in common directories:
 - Returns: matching files, line numbers, context (marked with `→`)
 
 Parameters: `query` (required), `paths`, `ext`, `limit` (1..100, default 20), `maxHitsPerFile` (1..20, default 3), `context` (0..3, default 0).
+
+Encoding: UTF-8 (with or without BOM) and UTF-16LE/BE are detected automatically; non-UTF-8 text falls back to GBK, so older Chinese Windows logs and notes are searchable too.
+
+### `find_files`
+
+Finds files by **name** without reading contents:
+
+- Wildcards: `*` and `?` only, e.g. `*.log`, `2024-??.csv`, `report*.docx`
+- Separate multiple patterns with commas or semicolons; patterns containing a path separator match the full path
+- Optional: extension filter, modified within the last N days, sort by mtime / name / size
+
+Parameters: `pattern` (required), `paths`, `ext`, `newerThanDays`, `limit` (1..500, default 50), `sort` (`mtime` newest first, default; `name`; `size` largest first).
 
 ### `disk_report`
 
@@ -43,6 +56,10 @@ Parameters: `paths` (default: current directory), `minSize` (default 1, skips em
 
 ```text
 file_search(query="cache", limit=5, context=1)
+```
+
+```text
+find_files(pattern="*.log", newerThanDays=7, limit=20)
 ```
 
 ```text
@@ -91,9 +108,14 @@ https://cdn.jsdelivr.net/gh/li1378380/dsh-file-tools@main/market/index.json
 
 ## Safety
 
-- Read-only: no tool writes, moves or deletes anything.
+- Read-only: none of the four tools writes, moves or deletes anything.
 - Local only: no network access, no telemetry, no third-party services.
 - Zero runtime dependencies: nothing is installed besides the plugin itself.
+
+## Troubleshooting
+
+- Install errors, wrong results or crashes: open an [issue](https://github.com/li1378380/dsh-file-tools/issues) with your OS, Node version and the failing output.
+- Feature requests are welcome in the same place.
 
 ## Related plugins
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3 - 2026-12-06
+
+- 新增 `find_files`：按文件名（glob `*` / `?`）查找，支持多个模式、扩展名过滤、最近 N 天、按名称/大小/时间排序。只读、不读内容。
+- `file_search` 支持非 UTF-8 文本：自动识别 UTF-8（含 BOM）与 UTF-16LE/BE，其余回退 GBK 解码，修复中文 Windows 上 GBK 日志搜不到的问题。
+- 修复：二进制判定先看 UTF-16 BOM，避免把 UTF-16 文本当二进制跳过。
+- 测试新增 10 项编码与 `find_files` 用例；`engines.dsh` 上限放宽到 `<0.3.0-0`（原来卡在 `<0.2.3-0`，宿主一升级就装不上）。
+
 ## 0.2.2 - 2026-11-30
 
 - 补齐发布所需文件：`LICENSE`、`README.en.md`、`CHANGELOG.md`、`scripts/selfcheck.mjs`。
