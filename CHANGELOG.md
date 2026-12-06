@@ -7,6 +7,7 @@
 - 扫描控制：两个搜索工具都新增 `maxFiles`（扫描上限，默认 200000）与 `followSymlinks`（跟随目录链接/ junction，默认关，用 realpath 防环）。
 - 结果可观测：新增 `skippedUnreadable`（读不到而跳过的文件数）、`skippedLinks`（未跟随的链接数）、`hitScanLimit`（是否撞到扫描上限，结果可能不全）。
 - 测试：新增编码（Big5/Shift-JIS）、显式编码、扫描上限、链接跟随与防环等 9 项。
+- 国际化：`README.md` 改为英文（npm 页面默认显示这个），中文版移到 `README.zh-CN.md`，两边顶部都有语言切换；`package.json` 描述改为英文并补 `author`；工具返回的提示与错误统一改成中英双语；无扩展名文件的 `ext` 标记改为 `(no-ext)`。
 
 ## 0.2.3 - 2026-12-06
 

@@ -6,7 +6,7 @@ const required = [
   "lib/index.mjs",
   "lib/core.mjs",
   "README.md",
-  "README.en.md",
+  "README.zh-CN.md",
   "LICENSE",
   "CHANGELOG.md",
   "market/index.json",
@@ -47,15 +47,19 @@ for (const tool of ["file_search", "find_files", "disk_report", "find_duplicates
 }
 
 const readme = readFileSync("README.md", "utf8");
-check("README has 安装", readme.includes("## 安装"));
-check("README has 工具", readme.includes("## 工具"));
-check("README has 示例", readme.includes("## 示例"));
-check("README has AI 声明", readme.includes("AI 生成声明"));
-check("README length > 2000", readme.length > 2000);
+check("README(EN) has Install", readme.includes("## Install"));
+check("README(EN) has Tools", readme.includes("## Tools"));
+check("README(EN) has Examples", readme.includes("## Examples"));
+check("README(EN) has Troubleshooting", readme.includes("## Troubleshooting"));
+check("README(EN) length > 2000", readme.length > 2000);
+check("README(EN) has language switch", readme.includes("README.zh-CN.md"));
 
-const readmeEn = readFileSync("README.en.md", "utf8");
-check("README.en has Install", readmeEn.includes("## Install"));
-check("README.en has Tools", readmeEn.includes("## Tools"));
+const readmeZh = readFileSync("README.zh-CN.md", "utf8");
+check("README(zh) has 安装", readmeZh.includes("## 安装"));
+check("README(zh) has 工具", readmeZh.includes("## 工具"));
+check("README(zh) has 示例", readmeZh.includes("## 示例"));
+check("README(zh) has 反馈指引", readmeZh.includes("## 遇到问题怎么办"));
+check("README(zh) has language switch", readmeZh.includes("README.md"));
 
 const market = JSON.parse(readFileSync("market/index.json", "utf8"));
 check("market format is 1", market.format === 1);
