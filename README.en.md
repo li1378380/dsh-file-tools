@@ -25,6 +25,8 @@ Parameters: `query` (required), `paths`, `ext`, `limit` (1..100, default 20), `m
 
 Encoding: UTF-8 (with or without BOM) and UTF-16LE/BE are detected automatically; non-UTF-8 text falls back to GBK, so older Chinese Windows logs and notes are searchable too.
 
+> Known limit: files in encodings that are neither UTF-8 nor GBK (Big5, Shift-JIS, ...) may decode as garbage; check with `file`/`uchardet` first.
+
 ### `find_files`
 
 Finds files by **name** without reading contents:

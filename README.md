@@ -26,6 +26,8 @@
 
 编码：自动识别 UTF-8（含 BOM）与 UTF-16LE/BE；不是 UTF-8 的文本会回退按 GBK 解码，所以中文 Windows 上那些老的 GBK txt / 日志也能搜到。
 
+> 已知限制：如果文件是 Big5、Shift-JIS 这类既非 UTF-8 也非 GBK 的编码，可能解出乱码——这类文件建议先用 `file`/`uchardet` 确认编码。
+
 ### `find_files`
 按**文件名**找文件，不读内容：
 
