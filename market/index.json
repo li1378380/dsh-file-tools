@@ -51,8 +51,18 @@
       },
       "metadata": {
         "category": "files",
-        "keywords": ["file", "search", "filename", "disk", "duplicate", "cleanup"],
-        "labels": ["read-only", "zero-dependency"],
+        "keywords": [
+          "file",
+          "search",
+          "filename",
+          "disk",
+          "duplicate",
+          "cleanup"
+        ],
+        "labels": [
+          "read-only",
+          "zero-dependency"
+        ],
         "sortKeys": {}
       },
       "versions": [
@@ -94,6 +104,34 @@
           },
           "engines": {
             "dsh": ">=0.2.2-rc.1 <0.2.3-0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dsh-windows-mcp-guard",
+      "title": {
+        "en": "Windows-MCP guard",
+        "zh": "Windows-MCP 守护"
+      },
+      "description": {
+        "en": "Keeps the Windows-MCP HTTP service alive: periodic HTTP probe with MCP awareness, automatic restart via a configured or auto-detected start command, exponential backoff and a rotating log.",
+        "zh": "守护 Windows-MCP 服务：定时探测 HTTP 端口，掉线后按配置或自动探测到的启动命令拉起，带退避和日志。"
+      },
+      "author": "li1378380",
+      "homepage": "https://github.com/li1378380/dsh-windows-mcp-guard#readme",
+      "repository": {
+        "url": "https://github.com/li1378380/dsh-windows-mcp-guard"
+      },
+      "versions": [
+        {
+          "version": "0.1.2",
+          "publishTimestamp": 1797424424,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.1 <0.4.0-0"
           }
         }
       ]
