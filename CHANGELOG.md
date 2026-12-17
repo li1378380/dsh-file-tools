@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 - 2026-12-17
+
+- 兼容性：`engines.dsh` 与 `peerDependencies["@deepseek-ai/dsh-tools"]` 放宽到 `>=0.2.2-rc.1 <0.4.0-0`，支持 DSH 0.3.x（0.3.0 之前卡在 `<0.3.0-0`）。
+
 ## 0.3.0 - 2026-12-06
 
 - 编码：非 UTF-8 文件改为多编码打分（GBK / Big5 / Shift-JIS），不再一律按 GBK 解，降低乱码误判。

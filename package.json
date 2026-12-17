@@ -1,6 +1,6 @@
 {
   "name": "dsh-file-tools",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "File toolbox for DeepSeek Harness: full-text search (auto-detects UTF-8/GBK/Big5/Shift-JIS), find by filename, directory space report, duplicate finder. Read-only, zero dependencies, local only. Windows, macOS and Linux.",
   "license": "MIT",
   "author": "li1378380",
